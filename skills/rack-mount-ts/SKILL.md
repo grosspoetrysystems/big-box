@@ -134,6 +134,15 @@ Detect first, then converge — don't overwrite blindly.
    - Add any missing substrate piece (Knip, coverage thresholds, `@types/node`).
 4. Run the full gate and a real commit; fix whatever the checks report.
 
+## CI
+
+The gate is the CI. Don't duplicate work in the pipeline: one job per check
+(lint, typecheck, test, build, all parallel), coverage once in its own job,
+build once and pass the artifact on, affected-only filters on PRs, and a single
+`gate` job as the required status check. `references/ci.md` has a
+GitHub Actions workflow that does exactly this, plus the Vitest sharding and
+Turbo-cache variants and what each one costs.
+
 ## Vite+ (alternative toolchain)
 
 Vite+ (`vite-plus`) folds lint, format, type-check, test, build, task running,
