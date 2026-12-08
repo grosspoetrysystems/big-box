@@ -25,7 +25,7 @@ Ask these together, in one round:
 
 | Signal | Profile |
 |---|---|
-| No model calls, no agent workflow worth observing | **Conventional**: helper, criteria, rubrics, CI convention |
+| No model calls, no agent workflow worth observing | **Conventional**: criteria, rubrics, CI convention; the helper only if existing records don't suffice |
 | The product calls models or tools | **AI-enabled**: also OTel from the existing inference layer into local Lite during development |
 | Development is done by coding agents and their behaviour is in question | **Agent-assisted**: also Lite plus the Pi plugin for opt-in traced sessions |
 
