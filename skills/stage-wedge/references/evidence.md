@@ -39,7 +39,7 @@ node tools/evidence.mjs check "$RUN" unit -- pnpm test
 node tools/evidence.mjs export "$RUN" > evidence.json   # upload as an artifact
 ```
 
-Set `STAGE_WEDGE_HOME` to a workspace directory, and upload only the export. Nothing in this setup needs Lite in CI.
+Set `STAGE_WEDGE_HOME` to a directory **outside the checkout**, for example `$RUNNER_TEMP/stage-wedge` on GitHub Actions, and upload only the export. Inside the checkout, run records would count as source changes; the helper refuses that unless the directory is git-ignored. Nothing in this setup needs Lite in CI.
 
 ## Retention and deletion
 

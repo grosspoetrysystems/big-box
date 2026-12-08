@@ -15,7 +15,7 @@
 // Run flags: --experiment <id> --condition <name> --hypothesis <text> --input <file> (repeatable) --varies <field,…>
 //            --mutates-source  (the run's subject edits the tree, e.g. an agent; checks then judge its output)
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -92,6 +92,13 @@ function parseRunFlags(/** @type {string[]} */ args) {
 
 function newRun(/** @type {string} */ source, /** @type {any} */ flags, /** @type {string | null} */ harness = null) {
   const top = git(['rev-parse', '--show-toplevel'])?.trim();
+  // Run records inside the working tree would show up as source changes and make every check look like drift.
+  // Compare real paths: git reports the resolved top level (e.g. /private/var on macOS); home may not exist yet.
+  let real = home, rest = '';
+  while (!existsSync(real) && dirname(real) !== real) { rest = join(basename(real), rest); real = dirname(real); }
+  real = join(realpathSync(real), rest);
+  if (top && `${real}/`.startsWith(`${top}/`) && spawnSync('git', ['check-ignore', '-q', '--no-index', join(real, 'runs', 'run.json')]).status !== 0)
+    fail(`STAGE_WEDGE_HOME (${home}) is inside this repository and not git-ignored. Put it outside the checkout, or ignore it.`);
   const run = {
     schemaVersion: 1, id: randomUUID(), source, harness, project: process.env.STAGE_WEDGE_PROJECT || (top ? basename(top) : null),
     revision: revision(), runtime: process.version, platform: `${process.platform}-${process.arch}`,
