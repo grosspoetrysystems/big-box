@@ -46,7 +46,7 @@ Assess the project first. A profile is a starting point, not a preset. Install o
 
 | Profile | Adds | Never adds |
 |---------|------|-----------|
-| Conventional | `tools/evidence.mjs`, criteria and rubrics, CI artifact convention | Lite, Pi, OTel, any AI dependency |
+| Conventional | Criteria and rubrics, CI artifact convention; `tools/evidence.mjs` only when step 3 calls for it | Lite, Pi, OTel, any AI dependency |
 | AI-enabled application | + OTel tracing through the project's existing inference layer into local Lite, plus model regression fixtures | Harness plugins |
 | Agent-assisted development | + Lite and the Pi plugin for opt-in traced sessions, with run-to-commit correlation | Global instrumentation, or tracing by default |
 
@@ -54,7 +54,7 @@ Assess the project first. A profile is a starting point, not a preset. Install o
 
 1. **Assess.** Read `references/assess.md` and map what exists: the test runner and CI, inference code and its telemetry, the agent harnesses in use, and existing experiment or review records. Choose a profile.
 2. **Agree the criteria first.** With the user, write the 2–5 outcomes that matter as criteria, and a rubric for any the tests cannot decide (`references/evaluation.md`).
-3. **Install the helper.** Copy `scripts/evidence.mjs` to `tools/evidence.mjs` and add a script, `"evidence": "node tools/evidence.mjs"`. It needs Node ≥ 22 on the machine, not a JavaScript project, and has no dependencies. The project owns it from here: edit it freely.
+3. **Install the helper when it earns its place.** It is optional. Skip it when the project's tests and its existing records (CI results, PR reviews, gate reports) already answer its questions. Install it when the project needs per-criterion verdicts tied to a revision, human assessments against a rubric, comparisons that refuse uncontrolled pairs, or guarded agent tracing. To install, copy `scripts/evidence.mjs` to `tools/evidence.mjs` and add `"evidence": "node tools/evidence.mjs"`. It requires **Node 22 or newer** wherever it runs (developer machines, CI), and refuses older versions; the project itself need not be JavaScript, and nothing else is installed. Where Node 22 is not available, don't install it, and don't describe comparisons as controlled. The project owns the copy from here: edit it freely.
 4. **Add observation, only for its profile.** Follow `references/observation.md` for local Lite (pinned, loopback, telemetry off), OTel configuration, and Pi tracing. For other harnesses, check `references/harnesses.md` before promising anything.
 5. **Experiments.** Follow `references/experiments.md` for declared conditions, `--varies`, and what one run per condition can and cannot show.
 6. **Retrofit rules.** Merge with what exists. Reuse the test runner, CI, and any existing collector or tracing; never create a second convention. Leave product code alone unless the user asks for instrumentation in it.
@@ -63,7 +63,7 @@ Assess the project first. A profile is a starting point, not a preset. Install o
 ## Rules
 1. Deterministic checks first, then a human rubric. Never a single overall score: `langfuse-lite runs` shows averages, so read each criterion separately.
 2. Lower cost or time is not "better" unless the hypothesis names it.
-3. A comparison changes only the declared condition. `evidence compare` refuses anything else. One run per condition is a demonstration.
+3. A comparison changes only the declared condition, with the same evaluation on every side. `evidence compare` refuses anything else, and reports `qualified` when inputs are undeclared or the subject edited the tree. One run per condition is a demonstration.
 4. Cite references, not copies. Transcripts stay where they were produced.
 5. Record `uncertain` when the evidence cannot decide, and say what is missing.
 6. Never replay consequential actions. Experiments run in disposable directories or worktrees, never against remotes, messaging, infrastructure, or anything paid.

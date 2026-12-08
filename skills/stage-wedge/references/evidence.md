@@ -9,11 +9,12 @@ There is one JSON file per run, written to `$STAGE_WEDGE_HOME/runs/<id>.json` (d
 | `id` | This run, one invocation. It is not a session, an agent, a task or an experiment. |
 | `source`, `harness` | `manual` or `pi`, and the harness used, if any |
 | `project` | `STAGE_WEDGE_PROJECT`, or the Git top-level directory name |
-| `revision` | `{commit, dirty, diffSha256, untracked}` at creation. Each verdict repeats the revision at its own time. |
+| `revision` | `{commit, dirty, diffSha256, untracked, untrackedSha256}` at creation. Each verdict records the revision it was judged at; a `check` records it before its command runs. |
+| `endRevision` | Traced runs only: the tree as the subject left it. `--mutates-source` checks must match it. |
 | `runtime`, `platform` | Node version, plus OS and architecture |
 | `traceId`, `rootSpanId` | The W3C trace this run owns (`TRACEPARENT` = `00-<traceId>-<rootSpanId>-01`) |
 | `inputs` | `{path: sha256}` for each `--input` |
-| `experiment` | `{id, condition, hypothesis, varies}` or `null` |
+| `experiment` | `{id, condition, hypothesis, varies, mutatesSource}` or `null` |
 | `execution`, `observations` | Traced runs only: exit code or signal, plus counts read back from the collector (generations, tools, errors, session IDs) |
 | `evaluations` | Verdicts: `{criterion, kind, evaluator, verdict, evidence, at, …}`. `kind` is `deterministic` or `human`. |
 | `limitations` | Known gaps for this run |

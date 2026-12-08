@@ -14,7 +14,8 @@ node tools/evidence.mjs check <id> api-smoke -- go test ./internal/api/...
 ```
 
 - **Verdict:** pass when the command exits 0, fail on any other exit. `check` exits with the command's own code, so CI behaviour is unchanged.
-- **What gets recorded:** the command, exit code or signal, duration, and the revision at check time.
+- **What gets recorded:** the command, the directory it ran from, exit code or signal, duration, and the revision the command ran against (taken before it starts).
+- **Comparable across conditions:** use the identical command and directory for a criterion in every condition. `compare` treats a different command, or different rubric text, as a different evaluation and refuses.
 - **The command's environment:** `TRACEPARENT` and `STAGE_WEDGE_RUN_ID`, so traces it emits can be tied back to the run.
 - **Granularity:** one criterion per command. Don't parse test reports. Split the command instead, for example with `-t <pattern>` or a file path.
 - **Who produced the output doesn't matter.** The same check judges code from an agent or from a human.
@@ -47,7 +48,8 @@ node tools/evidence.mjs assess <id> scope uncertain --rubric eval/rubric.json --
 Each assessment records:
 
 - the assessor's name and reason;
-- the rubric text, plus the hash of the whole rubric file, so that a later edit to the rubric is visible.
+- the rubric text, plus the hash of the whole rubric file, so that a later edit to the rubric is visible;
+- the revision at assessment time. A human verdict judges the run's record and trace, so a later revision does not invalidate it; `compare` enforces drift only for deterministic checks.
 
 On a traced run, the verdict is also copied to a Lite score so it shows in the viewer. The run record stays authoritative.
 
